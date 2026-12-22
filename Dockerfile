@@ -15,11 +15,15 @@ COPY src ./src
 RUN ./gradlew build -x test --no-daemon --build-cache && \
     rm -f build/libs/*-plain.jar
 
+# Runtime stage
 FROM bellsoft/liberica-openjdk-alpine:17
 WORKDIR /app
 
-# curl 설치 (healthcheck용)
-RUN apk add --no-cache curl
+# curl 및 시간대 데이터 설치
+RUN apk add --no-cache curl tzdata
+
+# 한국 시간대 설정
+ENV TZ=Asia/Seoul
 
 COPY --from=build /app/build/libs/*.jar app.jar
 
