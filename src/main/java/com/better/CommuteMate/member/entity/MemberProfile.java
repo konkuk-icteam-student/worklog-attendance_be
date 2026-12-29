@@ -37,7 +37,7 @@ public class MemberProfile {
     @Column(length = 100)
     private String department;
 
-    /** 1~5. 5는 5학년 이상을 뜻한다. */
+    /** 1~4. 선택하지 않았으면 null이다. */
     private Integer grade;
 
     @Column(length = 30)

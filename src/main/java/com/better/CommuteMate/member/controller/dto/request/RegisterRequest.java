@@ -31,10 +31,9 @@ public record RegisterRequest(
         @Size(max = 100, message = "학과는 100자까지 입력할 수 있습니다.")
         String department,
 
-        // 5는 화면의 "5학년 이상"이다.
-        @NotNull(message = GRADE_MESSAGE)
+        // 화면에서 "선택 안 함"을 고르면 null이다.
         @Min(value = 1, message = GRADE_MESSAGE)
-        @Max(value = 5, message = GRADE_MESSAGE)
+        @Max(value = 4, message = GRADE_MESSAGE)
         Integer grade,
 
         @NotNull(message = PHONE_NUMBER_MESSAGE)

@@ -77,6 +77,17 @@ class SignUpApiTest extends AuthApiTestSupport {
     }
 
     @Test
+    @DisplayName("학년을 선택하지 않아도 가입할 수 있다")
+    void register_whenGradeIsNotSelected_savesNullGrade() throws Exception {
+        completeVerification();
+
+        postJson("/register", createRegisterBody(PASSWORD, organizationId).replace("\"grade\":2", "\"grade\":null"))
+                .andExpect(status().isCreated());
+
+        assertThat(jdbcTemplate.queryForObject("SELECT grade FROM member_profile", Integer.class)).isNull();
+    }
+
+    @Test
     @DisplayName("거절되어 계정이 지워진 학생은 같은 메일로 다시 가입할 수 있다")
     void register_whenRejectedMemberWasDeleted_succeedsWithSameEmail() throws Exception {
         completeVerification();
@@ -139,8 +150,7 @@ class SignUpApiTest extends AuthApiTestSupport {
             "studentId, , 학번은 숫자 9자리로 입력해 주세요.",
             "department, ' ', 학과를 입력해 주세요.",
             "grade, 0, 학년을 골라 주세요.",
-            "grade, 6, 학년을 골라 주세요.",
-            "grade, , 학년을 골라 주세요.",
+            "grade, 5, 학년을 골라 주세요.",
             "phoneNumber, 010-1234, 연락처 형식이 올바르지 않아요.",
             "phoneNumber, , 연락처 형식이 올바르지 않아요."
     })
