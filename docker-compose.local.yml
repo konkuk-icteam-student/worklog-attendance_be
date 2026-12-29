@@ -1,0 +1,20 @@
+name: worklog-local
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    container_name: worklog-postgres
+    ports:
+      - "127.0.0.1:5432:5432"
+    environment:
+      POSTGRES_DB: worklog_attendance
+      POSTGRES_USER: commutemate
+      POSTGRES_PASSWORD: commutemate
+      TZ: Asia/Seoul
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U commutemate -d worklog_attendance"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
