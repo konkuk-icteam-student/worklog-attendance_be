@@ -14,12 +14,15 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.DynamicUpdate;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 
+// 바뀐 컬럼만 저장한다. 로그인과 비밀번호 재설정이 겹쳐도 로그인이 이전 비밀번호로 되돌려 쓰지 않게 한다.
+@DynamicUpdate
 @Entity
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
@@ -82,7 +85,20 @@ public class Member {
         return approvalStatus == ApprovalStatus.APPROVED;
     }
 
+    public void changePassword(String encodedPassword) {
+        this.password = encodedPassword;
+    }
+
     public void changeRefreshToken(String refreshToken) {
         this.refreshToken = refreshToken;
+    }
+
+    /** 마지막으로 발급한 refreshToken인지 확인한다. 이미 재발급했거나 로그아웃했으면 false다. */
+    public boolean hasRefreshToken(String refreshToken) {
+        return this.refreshToken != null && this.refreshToken.equals(refreshToken);
+    }
+
+    public void removeRefreshToken() {
+        this.refreshToken = null;
     }
 }

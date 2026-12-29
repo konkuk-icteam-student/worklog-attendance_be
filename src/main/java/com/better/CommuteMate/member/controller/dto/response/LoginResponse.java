@@ -21,8 +21,8 @@ public record LoginResponse(
         Long organizationId,
         String organizationName
 ) {
-    private static final String TOKEN_TYPE = "Bearer";
-    private static final ZoneId SEOUL = ZoneId.of("Asia/Seoul");
+    static final String TOKEN_TYPE = "Bearer";
+    static final ZoneId SEOUL = ZoneId.of("Asia/Seoul");
 
     public static LoginResponse of(Member member, IssuedToken accessToken, IssuedToken refreshToken) {
         Organization organization = member.getOrganization();

@@ -7,6 +7,7 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 
+import com.better.CommuteMate.member.entity.PasswordRule;
 import com.better.CommuteMate.member.entity.SchoolEmail;
 
 public record RegisterRequest(
@@ -14,9 +15,8 @@ public record RegisterRequest(
         @Pattern(regexp = SchoolEmail.REGEX, message = SchoolEmail.INVALID_MESSAGE)
         String email,
 
-        // bcrypt는 72바이트까지만 받으므로 1바이트 문자(영문, 숫자, 기호)만 허용한다.
-        @NotNull(message = PASSWORD_MESSAGE)
-        @Pattern(regexp = "(?=.*[A-Za-z])(?=.*[0-9])[ -~]{8,64}", message = PASSWORD_MESSAGE)
+        @NotNull(message = PasswordRule.INVALID_MESSAGE)
+        @Pattern(regexp = PasswordRule.REGEX, message = PasswordRule.INVALID_MESSAGE)
         String password,
 
         @NotBlank(message = "이름을 입력해 주세요.")
@@ -43,7 +43,6 @@ public record RegisterRequest(
         @NotNull(message = "근무 부서를 골라 주세요.")
         Long organizationId
 ) {
-    private static final String PASSWORD_MESSAGE = "영문과 숫자를 섞어 8자 이상으로 정해 주세요.";
     private static final String STUDENT_ID_MESSAGE = "학번은 숫자 9자리로 입력해 주세요.";
     private static final String GRADE_MESSAGE = "학년을 골라 주세요.";
     private static final String PHONE_NUMBER_MESSAGE = "연락처 형식이 올바르지 않아요.";

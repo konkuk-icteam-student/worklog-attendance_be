@@ -31,16 +31,20 @@ public class JwtConfig {
     /** API 인증용. refreshToken으로 API를 부르지 못하게 토큰 종류까지 확인한다. */
     @Bean
     public JwtDecoder jwtDecoder(JwtProperties properties) {
+        return createDecoder(properties, TokenProvider.ACCESS_TYPE);
+    }
+
+    static JwtDecoder createDecoder(JwtProperties properties, String tokenType) {
         NimbusJwtDecoder decoder = NimbusJwtDecoder.withSecretKey(createKey(properties))
                 .macAlgorithm(MacAlgorithm.HS256)
                 .build();
         decoder.setJwtValidator(new DelegatingOAuth2TokenValidator<>(
                 JwtValidators.createDefault(),
-                new JwtClaimValidator<String>(TokenProvider.TOKEN_TYPE_CLAIM, TokenProvider.ACCESS_TYPE::equals)));
+                new JwtClaimValidator<String>(TokenProvider.TOKEN_TYPE_CLAIM, tokenType::equals)));
         return decoder;
     }
 
-    private SecretKey createKey(JwtProperties properties) {
+    private static SecretKey createKey(JwtProperties properties) {
         return new SecretKeySpec(properties.secret().getBytes(StandardCharsets.UTF_8), "HmacSHA256");
     }
 }

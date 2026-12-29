@@ -2,12 +2,15 @@ package com.better.CommuteMate.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.convert.converter.Converter;
+import org.springframework.security.authentication.AbstractAuthenticationToken;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.server.resource.authentication.JwtGrantedAuthoritiesConverter;
 import org.springframework.security.oauth2.server.resource.web.BearerTokenResolver;
 import org.springframework.security.oauth2.server.resource.web.DefaultBearerTokenResolver;
@@ -16,19 +19,23 @@ import org.springframework.security.web.servlet.util.matcher.PathPatternRequestM
 import org.springframework.security.web.util.matcher.OrRequestMatcher;
 import org.springframework.security.web.util.matcher.RequestMatcher;
 
+import com.better.CommuteMate.global.security.LoginMember;
 import com.better.CommuteMate.global.security.SecurityErrorResponder;
 import com.better.CommuteMate.global.security.TokenProvider;
 
 @Configuration
 public class SecurityConfig {
 
-    /** 로그인하지 않아도 쓸 수 있는 회원가입·로그인 API */
+    /** 로그인하지 않아도 쓸 수 있는 회원가입·로그인·비밀번호 재설정 API */
     private static final RequestMatcher PUBLIC_AUTH_API = new OrRequestMatcher(
             PathPatternRequestMatcher.withDefaults().matcher("/api/v1/auth/organizations"),
             PathPatternRequestMatcher.withDefaults().matcher("/api/v1/auth/send-verification-code"),
             PathPatternRequestMatcher.withDefaults().matcher("/api/v1/auth/verify-code"),
             PathPatternRequestMatcher.withDefaults().matcher("/api/v1/auth/register"),
-            PathPatternRequestMatcher.withDefaults().matcher("/api/v1/auth/login")
+            PathPatternRequestMatcher.withDefaults().matcher("/api/v1/auth/login"),
+            PathPatternRequestMatcher.withDefaults().matcher("/api/v1/auth/password-reset"),
+            // accessToken이 만료된 뒤에 부르므로 공개한다. refreshToken은 AuthService에서 검증한다.
+            PathPatternRequestMatcher.withDefaults().matcher("/api/v1/auth/refresh")
     );
 
     @Bean
@@ -80,12 +87,11 @@ public class SecurityConfig {
         return request -> PUBLIC_AUTH_API.matches(request) ? null : resolver.resolve(request);
     }
 
-    private JwtAuthenticationConverter createAuthenticationConverter() {
+    private Converter<Jwt, AbstractAuthenticationToken> createAuthenticationConverter() {
         JwtGrantedAuthoritiesConverter authoritiesConverter = new JwtGrantedAuthoritiesConverter();
         authoritiesConverter.setAuthoritiesClaimName(TokenProvider.ROLE_CLAIM);
         authoritiesConverter.setAuthorityPrefix("ROLE_");
-        JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
-        converter.setJwtGrantedAuthoritiesConverter(authoritiesConverter);
-        return converter;
+        return jwt -> UsernamePasswordAuthenticationToken.authenticated(
+                LoginMember.from(jwt), jwt, authoritiesConverter.convert(jwt));
     }
 }
