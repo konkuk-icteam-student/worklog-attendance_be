@@ -52,14 +52,15 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
-    @DisplayName("입력값 검증에 실패하면 검증 메시지와 400을 반환한다")
+    @DisplayName("입력값 검증에 실패하면 필드별 메시지와 400을 반환한다")
     void error_whenValidationFails_returnsBadRequest() throws Exception {
         mockMvc.perform(post("/test/validation")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.isSuccess").value(false))
-                .andExpect(jsonPath("$.message").value("이름을 입력해주세요."));
+                .andExpect(jsonPath("$.message").value("입력값이 올바르지 않습니다."))
+                .andExpect(jsonPath("$.details.name").value("이름을 입력해주세요."));
     }
 
     @Test

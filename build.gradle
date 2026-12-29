@@ -86,12 +86,12 @@ tasks.named('test') {
 	useJUnitPlatform()
 }
 
-tasks.register('resetLocalDb', Exec) {
-	group = 'local db'
-	description = '로컬 DB 컨테이너와 데이터를 삭제한다.'
-	commandLine 'docker', 'compose', '-f', 'docker-compose.local.yml', 'down', '-v'
-}
-
-tasks.named('bootRun') {
-	mustRunAfter 'resetLocalDb'
-}
+//tasks.register('resetLocalDb', Exec) {
+//	group = 'local db'
+//	description = '로컬 DB 컨테이너와 데이터를 삭제한다.'
+//	commandLine 'docker', 'compose', '-f', 'docker-compose.local.yml', 'down', '-v'
+//}
+//
+//tasks.named('bootRun') {
+//	mustRunAfter 'resetLocalDb'
+//}

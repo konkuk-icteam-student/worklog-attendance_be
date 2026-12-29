@@ -1,8 +1,12 @@
 package com.better.CommuteMate.global.error;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.validation.FieldError;
 import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -19,18 +23,21 @@ public class GlobalExceptionHandler {
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     @ExceptionHandler(DomainException.class)
-    public ResponseEntity<Response<Void>> respondToDomainException(DomainException exception) {
+    public ResponseEntity<Response<Map<String, ?>>> respondToDomainException(DomainException exception) {
         ErrorCode code = exception.getErrorCode();
-        return ResponseEntity.status(code.getStatus()).body(Response.of(false, code.getMessage(), null));
+        return ResponseEntity.status(code.getStatus())
+                .body(Response.of(false, exception.getMessage(), exception.getDetails()));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<Response<Void>> respondToValidationError(MethodArgumentNotValidException exception) {
-        String message = exception.getBindingResult().getAllErrors().stream()
-                .findFirst()
-                .map(error -> error.getDefaultMessage())
-                .orElse(GlobalErrorCode.INVALID_REQUEST.getMessage());
-        return ResponseEntity.badRequest().body(Response.of(false, message, null));
+    public ResponseEntity<Response<Map<String, String>>> respondToValidationError(
+            MethodArgumentNotValidException exception) {
+        Map<String, String> details = new LinkedHashMap<>();
+        for (FieldError error : exception.getBindingResult().getFieldErrors()) {
+            details.putIfAbsent(error.getField(), error.getDefaultMessage());
+        }
+        return ResponseEntity.badRequest()
+                .body(Response.of(false, GlobalErrorCode.INVALID_REQUEST.getMessage(), details));
     }
 
     @ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class})
