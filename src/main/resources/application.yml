@@ -11,6 +11,10 @@ spring:
   flyway:
     # 도메인 폴더를 추가하면 여기에도 추가한다. 버전 번호는 모든 폴더에서 하나로 이어진다.
     locations: classpath:db/migration/member, classpath:db/migration/work_schedule
+  docker:
+    compose:
+      file: docker-compose.local.yml
+      lifecycle-management: start-and-stop
   jackson:
     date-format: yyyy-MM-dd HH:mm
 
