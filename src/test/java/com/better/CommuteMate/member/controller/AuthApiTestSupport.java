@@ -51,6 +51,7 @@ abstract class AuthApiTestSupport {
     void setUp(@Autowired WebApplicationContext context) {
         mockMvc = MockMvcBuilders.webAppContextSetup(context).apply(springSecurity()).build();
         jdbcTemplate.update("DELETE FROM email_verification_code");
+        jdbcTemplate.update("DELETE FROM password_reset_token");
         jdbcTemplate.update("DELETE FROM member");
         jdbcTemplate.update("DELETE FROM organization");
         organizationId = jdbcTemplate.queryForObject(

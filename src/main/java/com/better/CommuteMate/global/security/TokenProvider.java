@@ -21,7 +21,7 @@ public class TokenProvider {
     public static final String ROLE_CLAIM = "role";
     static final String TOKEN_TYPE_CLAIM = "token_type";
     static final String ACCESS_TYPE = "access";
-    private static final String REFRESH_TYPE = "refresh";
+    static final String REFRESH_TYPE = "refresh";
 
     private final JwtEncoder jwtEncoder;
     private final JwtProperties properties;

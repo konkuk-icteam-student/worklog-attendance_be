@@ -24,6 +24,11 @@ public enum MemberErrorCode implements ErrorCode {
     EMAIL_NOT_VERIFIED(HttpStatus.FORBIDDEN, "메일 인증을 다시 해 주세요."),
     ORGANIZATION_NOT_FOUND(HttpStatus.NOT_FOUND, "근무 부서를 찾을 수 없습니다."),
     LOGIN_FAILED(HttpStatus.UNAUTHORIZED, "이메일 또는 비밀번호가 틀렸습니다."),
+    REFRESH_TOKEN_INVALID(HttpStatus.UNAUTHORIZED, "다시 로그인해 주세요."),
+    PASSWORD_RESET_TOKEN_INVALID(HttpStatus.BAD_REQUEST,
+            "사용할 수 없는 링크입니다. 관리자에게 비밀번호 초기화를 다시 요청해 주세요."),
+    PASSWORD_RESET_TOKEN_EXPIRED(HttpStatus.GONE,
+            "링크가 만료되었습니다. 관리자에게 비밀번호 초기화를 다시 요청해 주세요."),
     APPROVAL_PENDING(HttpStatus.FORBIDDEN, "가입 승인을 기다리고 있습니다.");
 
     private final HttpStatus status;
