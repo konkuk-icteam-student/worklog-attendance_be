@@ -1,4 +1,7 @@
 spring:
+  config:
+    # 로컬에서 프로젝트 루트의 .env를 읽는다. 파일이 없으면 무시하고, 실제 환경변수가 있으면 그 값이 우선한다.
+    import: optional:file:.env[.properties]
   application:
     name: ${SPRING_APPLICATION_NAME:CommuteMate}
   datasource:
@@ -36,6 +39,8 @@ spring:
           writetimeout: 5000
 
   jpa:
+    # 켜 두면 요청이 끝날 때까지(메일 발송 중에도) DB 연결을 잡고 있다. 지연 로딩은 Service 안에서 끝낸다.
+    open-in-view: false
     database-platform: ${JPA_DATABASE_PLATFORM:org.hibernate.dialect.PostgreSQLDialect}
     hibernate:
       # 스키마는 Flyway로만 변경한다. 환경변수로 바꾸지 못하게 고정한다.
